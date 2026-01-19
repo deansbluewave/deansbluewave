@@ -1,0 +1,10 @@
+# robots.txt for Dean's BlueWave Services
+User-agent: *
+Allow: /
+
+# Sitemap location
+Sitemap: https://deansbluewaveservices.com/sitemap.xml
+
+# Disallow admin or private directories (if any)
+Disallow: /admin/
+Disallow: /private/

@@ -1,0 +1,447 @@
+/**
+ * Dean's BlueWave Services - Main JavaScript
+ * Professional Pressure Washing Website
+ */
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize all components
+    initNavigation();
+    initStickyHeader();
+    initSmoothScroll();
+    initScrollAnimations();
+    initFormValidation();
+    initBookingForm();
+    initCurrentYear();
+    initPhoneFormatting();
+});
+
+/**
+ * Mobile Navigation Toggle
+ */
+function initNavigation() {
+    const navToggle = document.getElementById('navToggle');
+    const navMenu = document.getElementById('navMenu');
+    const navLinks = document.querySelectorAll('.nav-link');
+
+    if (navToggle && navMenu) {
+        navToggle.addEventListener('click', function() {
+            navToggle.classList.toggle('active');
+            navMenu.classList.toggle('active');
+
+            // Update ARIA attribute
+            const isExpanded = navToggle.getAttribute('aria-expanded') === 'true';
+            navToggle.setAttribute('aria-expanded', !isExpanded);
+
+            // Prevent body scroll when menu is open
+            document.body.style.overflow = navMenu.classList.contains('active') ? 'hidden' : '';
+        });
+
+        // Close menu when clicking a link
+        navLinks.forEach(link => {
+            link.addEventListener('click', function() {
+                navToggle.classList.remove('active');
+                navMenu.classList.remove('active');
+                navToggle.setAttribute('aria-expanded', 'false');
+                document.body.style.overflow = '';
+            });
+        });
+
+        // Close menu when clicking outside
+        document.addEventListener('click', function(e) {
+            if (!navToggle.contains(e.target) && !navMenu.contains(e.target)) {
+                navToggle.classList.remove('active');
+                navMenu.classList.remove('active');
+                navToggle.setAttribute('aria-expanded', 'false');
+                document.body.style.overflow = '';
+            }
+        });
+    }
+}
+
+/**
+ * Sticky Header on Scroll
+ */
+function initStickyHeader() {
+    const header = document.getElementById('header');
+
+    if (header) {
+        let lastScroll = 0;
+
+        window.addEventListener('scroll', function() {
+            const currentScroll = window.pageYOffset;
+
+            // Add scrolled class when past 50px
+            if (currentScroll > 50) {
+                header.classList.add('scrolled');
+            } else {
+                header.classList.remove('scrolled');
+            }
+
+            lastScroll = currentScroll;
+        }, { passive: true });
+    }
+}
+
+/**
+ * Smooth Scrolling for Anchor Links
+ */
+function initSmoothScroll() {
+    const links = document.querySelectorAll('a[href^="#"]');
+
+    links.forEach(link => {
+        link.addEventListener('click', function(e) {
+            const href = this.getAttribute('href');
+
+            // Skip if it's just "#"
+            if (href === '#') return;
+
+            const target = document.querySelector(href);
+
+            if (target) {
+                e.preventDefault();
+
+                const headerHeight = document.getElementById('header').offsetHeight;
+                const targetPosition = target.getBoundingClientRect().top + window.pageYOffset - headerHeight;
+
+                window.scrollTo({
+                    top: targetPosition,
+                    behavior: 'smooth'
+                });
+
+                // Update URL without jumping
+                history.pushState(null, null, href);
+            }
+        });
+    });
+}
+
+/**
+ * Scroll Animations for Elements
+ */
+function initScrollAnimations() {
+    const animatedElements = document.querySelectorAll('[data-aos]');
+
+    if (animatedElements.length === 0) return;
+
+    const observerOptions = {
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px'
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+                // Optional: Unobserve after animation
+                // observer.unobserve(entry.target);
+            }
+        });
+    }, observerOptions);
+
+    animatedElements.forEach(el => {
+        observer.observe(el);
+    });
+
+    // Also animate service cards and contact cards on scroll
+    const cards = document.querySelectorAll('.service-card, .contact-card, .gallery-item');
+
+    cards.forEach((card, index) => {
+        card.style.animationDelay = `${index * 0.1}s`;
+        observer.observe(card);
+    });
+}
+
+/**
+ * Form Validation and Submission
+ */
+function initFormValidation() {
+    const form = document.getElementById('quoteForm');
+
+    if (form) {
+        form.addEventListener('submit', function(e) {
+            // Validate at least one service is selected
+            const services = form.querySelectorAll('input[name="services"]:checked');
+
+            if (services.length === 0) {
+                e.preventDefault();
+                alert('Please select at least one service.');
+                return false;
+            }
+
+            // Basic phone validation
+            const phone = form.querySelector('#phone');
+            if (phone && phone.value) {
+                const phoneRegex = /^[\d\s\-\(\)\.+]+$/;
+                if (!phoneRegex.test(phone.value)) {
+                    e.preventDefault();
+                    alert('Please enter a valid phone number.');
+                    phone.focus();
+                    return false;
+                }
+            }
+
+            // Show loading state on button
+            const submitBtn = form.querySelector('button[type="submit"]');
+            if (submitBtn) {
+                submitBtn.textContent = 'Sending...';
+                submitBtn.disabled = true;
+            }
+
+            // Form will submit to FormSubmit.co
+            // For local testing without FormSubmit, uncomment below:
+            /*
+            e.preventDefault();
+            showSuccessModal();
+            form.reset();
+            if (submitBtn) {
+                submitBtn.textContent = 'Request Your Free Quote';
+                submitBtn.disabled = false;
+            }
+            */
+        });
+
+        // Add input animations
+        const inputs = form.querySelectorAll('input, textarea');
+        inputs.forEach(input => {
+            input.addEventListener('focus', function() {
+                this.parentElement.classList.add('focused');
+            });
+
+            input.addEventListener('blur', function() {
+                this.parentElement.classList.remove('focused');
+                if (this.value) {
+                    this.parentElement.classList.add('filled');
+                } else {
+                    this.parentElement.classList.remove('filled');
+                }
+            });
+        });
+    }
+}
+
+/**
+ * Booking Form Initialization
+ */
+function initBookingForm() {
+    const bookingForm = document.getElementById('bookingForm');
+    const dateInput = document.getElementById('booking-date');
+    const bookingPhoneInput = document.getElementById('booking-phone');
+
+    if (dateInput) {
+        // Set minimum date to today
+        const today = new Date();
+        const todayStr = today.toISOString().split('T')[0];
+        dateInput.setAttribute('min', todayStr);
+
+        // Set maximum date to 3 months from now
+        const maxDate = new Date();
+        maxDate.setMonth(maxDate.getMonth() + 3);
+        dateInput.setAttribute('max', maxDate.toISOString().split('T')[0]);
+
+        // Validate weekend-only selection
+        dateInput.addEventListener('change', function() {
+            const selectedDate = new Date(this.value);
+            const dayOfWeek = selectedDate.getUTCDay();
+
+            // 0 = Sunday, 6 = Saturday
+            if (dayOfWeek !== 0 && dayOfWeek !== 6) {
+                alert('We only operate on weekends (Saturday and Sunday). Please select a weekend date.');
+                this.value = '';
+            }
+        });
+    }
+
+    // Phone formatting for booking form
+    if (bookingPhoneInput) {
+        bookingPhoneInput.addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+
+            if (value.length > 0) {
+                if (value.length <= 3) {
+                    value = `(${value}`;
+                } else if (value.length <= 6) {
+                    value = `(${value.slice(0, 3)}) ${value.slice(3)}`;
+                } else {
+                    value = `(${value.slice(0, 3)}) ${value.slice(3, 6)}-${value.slice(6, 10)}`;
+                }
+            }
+
+            e.target.value = value;
+        });
+    }
+
+    if (bookingForm) {
+        bookingForm.addEventListener('submit', function(e) {
+            // Validate date is a weekend
+            const dateValue = dateInput.value;
+            if (dateValue) {
+                const selectedDate = new Date(dateValue);
+                const dayOfWeek = selectedDate.getUTCDay();
+
+                if (dayOfWeek !== 0 && dayOfWeek !== 6) {
+                    e.preventDefault();
+                    alert('Please select a weekend date (Saturday or Sunday).');
+                    dateInput.focus();
+                    return false;
+                }
+            }
+
+            // Show loading state
+            const submitBtn = bookingForm.querySelector('button[type="submit"]');
+            if (submitBtn) {
+                submitBtn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="spin"><circle cx="12" cy="12" r="10"></circle></svg> Booking...';
+                submitBtn.disabled = true;
+            }
+        });
+    }
+}
+
+/**
+ * Phone Number Formatting
+ */
+function initPhoneFormatting() {
+    const phoneInput = document.getElementById('phone');
+
+    if (phoneInput) {
+        phoneInput.addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+
+            if (value.length > 0) {
+                if (value.length <= 3) {
+                    value = `(${value}`;
+                } else if (value.length <= 6) {
+                    value = `(${value.slice(0, 3)}) ${value.slice(3)}`;
+                } else {
+                    value = `(${value.slice(0, 3)}) ${value.slice(3, 6)}-${value.slice(6, 10)}`;
+                }
+            }
+
+            e.target.value = value;
+        });
+    }
+}
+
+/**
+ * Success Modal Functions
+ */
+function showSuccessModal() {
+    const modal = document.getElementById('successModal');
+    if (modal) {
+        modal.classList.add('active');
+        modal.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+
+        // Focus the close button for accessibility
+        const closeBtn = modal.querySelector('button');
+        if (closeBtn) closeBtn.focus();
+    }
+}
+
+function closeModal() {
+    const modal = document.getElementById('successModal');
+    if (modal) {
+        modal.classList.remove('active');
+        modal.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+    }
+}
+
+// Close modal on escape key
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        closeModal();
+    }
+});
+
+// Close modal when clicking outside
+document.addEventListener('click', function(e) {
+    const modal = document.getElementById('successModal');
+    if (modal && e.target === modal) {
+        closeModal();
+    }
+});
+
+/**
+ * Update Current Year in Footer
+ */
+function initCurrentYear() {
+    const yearSpan = document.getElementById('currentYear');
+    if (yearSpan) {
+        yearSpan.textContent = new Date().getFullYear();
+    }
+}
+
+/**
+ * Lazy Loading Images (Native Support Check)
+ */
+if ('loading' in HTMLImageElement.prototype) {
+    // Native lazy loading supported
+    const images = document.querySelectorAll('img[loading="lazy"]');
+    images.forEach(img => {
+        img.src = img.src;
+    });
+} else {
+    // Fallback for older browsers
+    const script = document.createElement('script');
+    script.src = 'https://cdnjs.cloudflare.com/ajax/libs/lazysizes/5.3.2/lazysizes.min.js';
+    script.integrity = 'sha512-q583ppKrCRc7N5O0n2nzUiJ+suUv7Et1JGels4bXOaMFQcamPk9HjdUknZuuFjBNs7tsMuadge5k9RzdmO+1GQ==';
+    script.crossOrigin = 'anonymous';
+    document.body.appendChild(script);
+}
+
+/**
+ * Service Worker Registration (for PWA support in the future)
+ */
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function() {
+        // Uncomment when service worker is ready
+        // navigator.serviceWorker.register('/sw.js');
+    });
+}
+
+/**
+ * Analytics Event Tracking (placeholder)
+ * Add your analytics tracking code here
+ */
+function trackEvent(category, action, label) {
+    // Google Analytics 4
+    if (typeof gtag !== 'undefined') {
+        gtag('event', action, {
+            'event_category': category,
+            'event_label': label
+        });
+    }
+
+    // Console log for debugging
+    console.log(`Event: ${category} - ${action} - ${label}`);
+}
+
+// Track CTA button clicks
+document.querySelectorAll('.btn-primary, .hero-phone').forEach(btn => {
+    btn.addEventListener('click', function() {
+        const label = this.textContent.trim() || this.getAttribute('aria-label');
+        trackEvent('CTA', 'click', label);
+    });
+});
+
+// Track service card clicks
+document.querySelectorAll('.service-link').forEach(link => {
+    link.addEventListener('click', function() {
+        const service = this.closest('.service-card').querySelector('h3').textContent;
+        trackEvent('Service', 'quote_request', service);
+    });
+});
+
+// Track phone calls
+document.querySelectorAll('a[href^="tel:"]').forEach(link => {
+    link.addEventListener('click', function() {
+        trackEvent('Contact', 'phone_call', this.textContent.trim());
+    });
+});
+
+// Track email clicks
+document.querySelectorAll('a[href^="mailto:"]').forEach(link => {
+    link.addEventListener('click', function() {
+        trackEvent('Contact', 'email_click', 'email');
+    });
+});
