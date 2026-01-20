@@ -173,11 +173,12 @@ function initFormValidation() {
 
     if (form) {
         form.addEventListener('submit', function(e) {
+            e.preventDefault();
+
             // Validate at least one service is selected
             const services = form.querySelectorAll('input[name="services"]:checked');
 
             if (services.length === 0) {
-                e.preventDefault();
                 alert('Please select at least one service.');
                 return false;
             }
@@ -187,7 +188,6 @@ function initFormValidation() {
             if (phone && phone.value) {
                 const phoneRegex = /^[\d\s\-\(\)\.+]+$/;
                 if (!phoneRegex.test(phone.value)) {
-                    e.preventDefault();
                     alert('Please enter a valid phone number.');
                     phone.focus();
                     return false;
@@ -201,17 +201,35 @@ function initFormValidation() {
                 submitBtn.disabled = true;
             }
 
-            // Form will submit to FormSubmit.co
-            // For local testing without FormSubmit, uncomment below:
-            /*
-            e.preventDefault();
-            showSuccessModal();
-            form.reset();
-            if (submitBtn) {
-                submitBtn.textContent = 'Request Your Free Quote';
-                submitBtn.disabled = false;
-            }
-            */
+            // Submit form data via fetch
+            const formData = new FormData(form);
+
+            fetch(form.action, {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'Accept': 'application/json'
+                }
+            })
+            .then(response => {
+                if (response.ok) {
+                    // Show success modal
+                    showContactConfirmation();
+                    form.reset();
+                } else {
+                    throw new Error('Form submission failed');
+                }
+            })
+            .catch(error => {
+                alert('There was an error sending your message. Please try again or call us at 667-435-1130.');
+                console.error('Error:', error);
+            })
+            .finally(() => {
+                if (submitBtn) {
+                    submitBtn.textContent = 'Request Your Free Quote';
+                    submitBtn.disabled = false;
+                }
+            });
         });
 
         // Add input animations
@@ -367,6 +385,38 @@ function closeBookingConfirmation() {
         overlay.remove();
         document.body.style.overflow = '';
     }
+}
+
+/**
+ * Show Contact Form Confirmation Modal
+ */
+function showContactConfirmation() {
+    // Create modal overlay
+    const overlay = document.createElement('div');
+    overlay.className = 'confirmation-overlay';
+    overlay.innerHTML = `
+        <div class="confirmation-modal">
+            <div class="confirmation-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                    <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                </svg>
+            </div>
+            <h3>Message Sent!</h3>
+            <p>Thank you for reaching out. We'll get back to you within 24 hours.</p>
+            <button class="btn btn-primary" onclick="closeBookingConfirmation()">OK</button>
+        </div>
+    `;
+
+    document.body.appendChild(overlay);
+    document.body.style.overflow = 'hidden';
+
+    // Close on overlay click
+    overlay.addEventListener('click', function(e) {
+        if (e.target === overlay) {
+            closeBookingConfirmation();
+        }
+    });
 }
 
 /**
