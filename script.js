@@ -252,14 +252,15 @@ function initBookingForm() {
         maxDate.setMonth(maxDate.getMonth() + 3);
         dateInput.setAttribute('max', maxDate.toISOString().split('T')[0]);
 
-        // Validate weekend-only selection
+        // Date validation - we now operate 7 days a week
         dateInput.addEventListener('change', function() {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
             const selectedDate = new Date(this.value);
-            const dayOfWeek = selectedDate.getUTCDay();
 
-            // 0 = Sunday, 6 = Saturday
-            if (dayOfWeek !== 0 && dayOfWeek !== 6) {
-                alert('We only operate on weekends (Saturday and Sunday). Please select a weekend date.');
+            // Don't allow past dates
+            if (selectedDate < today) {
+                alert('Please select a future date.');
                 this.value = '';
             }
         });
@@ -286,19 +287,7 @@ function initBookingForm() {
 
     if (bookingForm) {
         bookingForm.addEventListener('submit', function(e) {
-            // Validate date is a weekend
-            const dateValue = dateInput.value;
-            if (dateValue) {
-                const selectedDate = new Date(dateValue);
-                const dayOfWeek = selectedDate.getUTCDay();
-
-                if (dayOfWeek !== 0 && dayOfWeek !== 6) {
-                    e.preventDefault();
-                    alert('Please select a weekend date (Saturday or Sunday).');
-                    dateInput.focus();
-                    return false;
-                }
-            }
+            e.preventDefault();
 
             // Show loading state
             const submitBtn = bookingForm.querySelector('button[type="submit"]');
@@ -306,7 +295,77 @@ function initBookingForm() {
                 submitBtn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="spin"><circle cx="12" cy="12" r="10"></circle></svg> Booking...';
                 submitBtn.disabled = true;
             }
+
+            // Submit form data via fetch
+            const formData = new FormData(bookingForm);
+
+            fetch(bookingForm.action, {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'Accept': 'application/json'
+                }
+            })
+            .then(response => {
+                if (response.ok) {
+                    // Show success modal
+                    showBookingConfirmation();
+                    bookingForm.reset();
+                } else {
+                    throw new Error('Form submission failed');
+                }
+            })
+            .catch(error => {
+                alert('There was an error submitting your booking. Please try again or call us at 667-435-1130.');
+                console.error('Error:', error);
+            })
+            .finally(() => {
+                if (submitBtn) {
+                    submitBtn.innerHTML = 'Book Appointment';
+                    submitBtn.disabled = false;
+                }
+            });
         });
+    }
+}
+
+/**
+ * Show Booking Confirmation Modal
+ */
+function showBookingConfirmation() {
+    // Create modal overlay
+    const overlay = document.createElement('div');
+    overlay.className = 'confirmation-overlay';
+    overlay.innerHTML = `
+        <div class="confirmation-modal">
+            <div class="confirmation-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                    <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                </svg>
+            </div>
+            <h3>Booking Request Sent!</h3>
+            <p>Thank you for your booking request. We'll contact you within 24 hours to confirm your appointment.</p>
+            <button class="btn btn-primary" onclick="closeBookingConfirmation()">OK</button>
+        </div>
+    `;
+
+    document.body.appendChild(overlay);
+    document.body.style.overflow = 'hidden';
+
+    // Close on overlay click
+    overlay.addEventListener('click', function(e) {
+        if (e.target === overlay) {
+            closeBookingConfirmation();
+        }
+    });
+}
+
+function closeBookingConfirmation() {
+    const overlay = document.querySelector('.confirmation-overlay');
+    if (overlay) {
+        overlay.remove();
+        document.body.style.overflow = '';
     }
 }
 
