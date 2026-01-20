@@ -169,19 +169,11 @@ function initScrollAnimations() {
  * Form Validation and Submission
  */
 function initFormValidation() {
-    const form = document.getElementById('quoteForm');
+    const form = document.getElementById('contactForm');
 
     if (form) {
         form.addEventListener('submit', function(e) {
             e.preventDefault();
-
-            // Validate at least one service is selected
-            const services = form.querySelectorAll('input[name="services"]:checked');
-
-            if (services.length === 0) {
-                alert('Please select at least one service.');
-                return false;
-            }
 
             // Basic phone validation
             const phone = form.querySelector('#phone');
@@ -196,20 +188,19 @@ function initFormValidation() {
 
             // Show loading state on button
             const submitBtn = form.querySelector('button[type="submit"]');
+            const originalText = submitBtn ? submitBtn.textContent : '';
             if (submitBtn) {
                 submitBtn.textContent = 'Sending...';
                 submitBtn.disabled = true;
             }
 
-            // Submit form data via fetch
+            // Submit form data via fetch to Netlify
             const formData = new FormData(form);
 
-            fetch(form.action, {
+            fetch('/', {
                 method: 'POST',
-                body: formData,
-                headers: {
-                    'Accept': 'application/json'
-                }
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: new URLSearchParams(formData).toString()
             })
             .then(response => {
                 if (response.ok) {
@@ -226,7 +217,7 @@ function initFormValidation() {
             })
             .finally(() => {
                 if (submitBtn) {
-                    submitBtn.textContent = 'Request Your Free Quote';
+                    submitBtn.textContent = originalText;
                     submitBtn.disabled = false;
                 }
             });
