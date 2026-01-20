@@ -81,10 +81,40 @@ body {
     overflow-x: hidden;
 }
 
+/* Prevent transitions during page load */
+body.preload * {
+    transition: none !important;
+    animation: none !important;
+}
+
 img {
     max-width: 100%;
     height: auto;
     display: block;
+    transition: none !important;
+    animation: none !important;
+    transform: none !important;
+    will-change: auto;
+    backface-visibility: hidden;
+}
+
+/* Prevent image zoom/animation in gallery and about sections */
+.gallery-item img,
+.about-story-image img,
+.gallery-grid img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: none !important;
+    transform: none !important;
+    animation: none !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    will-change: auto;
+    backface-visibility: hidden;
 }
 
 a {
@@ -187,15 +217,26 @@ h3 { font-size: clamp(1.25rem, 2vw, 1.5rem); }
     box-shadow: var(--shadow-lg);
 }
 
-.btn-outline-white {
-    background: transparent;
-    color: var(--white);
-    border: 2px solid var(--white);
+.btn-outline-white,
+a.btn-outline-white,
+.blog-cta-box .btn-outline-white,
+.article-cta .btn-outline-white,
+.cta .btn-outline-white {
+    background: rgba(255, 255, 255, 0.15);
+    color: #ffffff !important;
+    border: 2px solid #ffffff;
+    font-weight: 600;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
 }
 
-.btn-outline-white:hover {
+.btn-outline-white:hover,
+a.btn-outline-white:hover,
+.blog-cta-box .btn-outline-white:hover,
+.article-cta .btn-outline-white:hover,
+.cta .btn-outline-white:hover {
     background: var(--white);
-    color: var(--orange);
+    color: var(--navy) !important;
+    text-shadow: none;
 }
 
 .btn-lg {
@@ -742,6 +783,24 @@ h3 { font-size: clamp(1.25rem, 2vw, 1.5rem); }
     border-radius: var(--radius-lg);
     overflow: hidden;
     cursor: pointer;
+    background: var(--gray-200);
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+    transition: none !important;
+    will-change: auto;
+}
+
+.gallery-item img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: none !important;
+    transform: none !important;
+    animation: none !important;
 }
 
 .gallery-placeholder {
@@ -1578,6 +1637,234 @@ h3 { font-size: clamp(1.25rem, 2vw, 1.5rem); }
     background: var(--gray-50);
 }
 
+/* ================================
+   Blog Article Styles
+   ================================ */
+
+.blog-article {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 6rem 1rem 2rem;
+}
+
+.blog-hero-image {
+    width: 100%;
+    height: 400px;
+    object-fit: cover;
+    border-radius: var(--radius-xl);
+    margin-bottom: 2rem;
+}
+
+.blog-meta {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+    color: var(--gray-500);
+    font-size: 0.9375rem;
+}
+
+.blog-category {
+    background: var(--blue);
+    color: white;
+    padding: 0.25rem 0.75rem;
+    border-radius: var(--radius-full);
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.blog-article h1 {
+    font-size: 2.5rem;
+    line-height: 1.2;
+    margin-bottom: 1.5rem;
+    color: var(--navy);
+}
+
+.blog-article h2 {
+    font-size: 1.75rem;
+    margin-top: 2.5rem;
+    margin-bottom: 1rem;
+    color: var(--navy);
+}
+
+.blog-article h3 {
+    font-size: 1.25rem;
+    margin-top: 2rem;
+    margin-bottom: 0.75rem;
+    color: var(--navy);
+}
+
+.blog-article p {
+    margin-bottom: 1.25rem;
+    color: var(--gray-600);
+    line-height: 1.8;
+}
+
+.blog-article ul,
+.blog-article ol {
+    margin-bottom: 1.5rem;
+    padding-left: 1.5rem;
+    color: var(--gray-600);
+}
+
+.blog-article li {
+    margin-bottom: 0.5rem;
+    line-height: 1.7;
+}
+
+.blog-article a {
+    color: var(--blue);
+    text-decoration: underline;
+}
+
+.blog-article a:hover {
+    color: var(--orange);
+}
+
+.blog-article a.btn {
+    text-decoration: none;
+}
+
+.blog-article a.btn-outline-white {
+    color: #ffffff !important;
+}
+
+.blog-article a.btn-outline-white:hover {
+    color: var(--navy) !important;
+}
+
+.blog-article a.btn-white {
+    color: var(--navy) !important;
+}
+
+.blog-back-link,
+.blog-article .blog-back-link,
+.blog-article a.blog-back-link {
+    display: flex;
+    width: fit-content;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--blue);
+    font-weight: 600;
+    text-decoration: none;
+    margin-bottom: 1.5rem;
+    font-size: 0.9375rem;
+}
+
+.blog-back-link:hover,
+.blog-article .blog-back-link:hover {
+    color: var(--orange);
+    text-decoration: none;
+}
+
+.blog-back-link svg {
+    width: 20px;
+    height: 20px;
+}
+
+.article-cta {
+    background: var(--gradient-primary);
+    padding: 2rem;
+    border-radius: var(--radius-xl);
+    margin: 2.5rem 0;
+    text-align: center;
+}
+
+.article-cta h3 {
+    color: var(--white);
+    margin-top: 0;
+    margin-bottom: 0.75rem;
+}
+
+.article-cta p {
+    color: rgba(255, 255, 255, 0.9);
+    margin-bottom: 1.5rem;
+}
+
+.article-cta .btn {
+    margin: 0.25rem;
+}
+
+.related-articles {
+    margin-top: 3rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--gray-200);
+}
+
+.related-articles h2,
+.related-articles h3 {
+    margin-top: 0;
+}
+
+.related-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+    margin-top: 1.5rem;
+}
+
+.related-card {
+    background: var(--white);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    transition: transform var(--transition);
+    text-decoration: none;
+}
+
+.related-card:hover {
+    transform: translateY(-3px);
+}
+
+.related-card img {
+    width: 100%;
+    height: 150px;
+    object-fit: cover;
+}
+
+.related-card-content {
+    padding: 1rem;
+}
+
+.related-card h4,
+.related-card-title {
+    font-size: 1rem;
+    margin: 0;
+    line-height: 1.4;
+}
+
+.related-card h4 a,
+.related-card-title a {
+    color: var(--navy);
+    text-decoration: none;
+}
+
+.related-card h4 a:hover,
+.related-card-title a:hover {
+    color: var(--orange);
+}
+
+@media (max-width: 768px) {
+    .blog-article {
+        padding: 5rem 1rem 2rem;
+    }
+
+    .blog-article h1 {
+        font-size: 1.75rem;
+    }
+
+    .blog-hero-image {
+        height: 250px;
+    }
+
+    .blog-meta {
+        flex-wrap: wrap;
+        gap: 0.75rem;
+    }
+}
+
 /* Page Hero */
 .page-hero {
     background: linear-gradient(160deg, var(--navy) 0%, #2596be 35%, #61cdf4 100%);
@@ -1688,9 +1975,9 @@ h3 { font-size: clamp(1.25rem, 2vw, 1.5rem); }
 /* Area Cards */
 .areas-grid {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(3, 1fr);
     gap: 2rem;
-    max-width: 800px;
+    max-width: 1000px;
     margin: 0 auto;
 }
 
@@ -1781,14 +2068,27 @@ h3 { font-size: clamp(1.25rem, 2vw, 1.5rem); }
 
 .about-story-image {
     position: relative;
+    height: 500px;
+    background: var(--gray-200);
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
 }
 
 .about-story-image img {
+    position: absolute;
+    top: 0;
+    left: 0;
     width: 100%;
-    height: 500px;
+    height: 100%;
     object-fit: cover;
     border-radius: var(--radius-xl);
     box-shadow: var(--shadow-xl);
+    transition: none !important;
+    transform: none !important;
+    animation: none !important;
 }
 
 .about-story-image::before {
@@ -1851,10 +2151,15 @@ h3 { font-size: clamp(1.25rem, 2vw, 1.5rem); }
 
     .about-story-image {
         order: -1;
+        height: 350px;
     }
 
     .about-story-image img {
-        height: 350px;
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
     }
 
     .about-story-image::before {
@@ -2245,6 +2550,12 @@ h3 { font-size: clamp(1.25rem, 2vw, 1.5rem); }
 
     .area-list {
         grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 992px) {
+    .areas-grid {
+        grid-template-columns: repeat(2, 1fr);
     }
 }
 

@@ -4,6 +4,9 @@
  */
 
 document.addEventListener('DOMContentLoaded', function() {
+    // Add preload class to prevent transitions on page load
+    document.body.classList.add('preload');
+
     // Initialize all components
     initNavigation();
     initStickyHeader();
@@ -13,6 +16,11 @@ document.addEventListener('DOMContentLoaded', function() {
     initBookingForm();
     initCurrentYear();
     initPhoneFormatting();
+
+    // Remove preload class after brief delay to enable transitions
+    setTimeout(function() {
+        document.body.classList.remove('preload');
+    }, 100);
 });
 
 /**
@@ -63,15 +71,21 @@ function initNavigation() {
  */
 function initStickyHeader() {
     const header = document.getElementById('header');
+    const hero = document.querySelector('.hero');
 
     if (header) {
+        // If no hero section (like on blog pages), start with scrolled state
+        if (!hero) {
+            header.classList.add('scrolled');
+        }
+
         let lastScroll = 0;
 
         window.addEventListener('scroll', function() {
             const currentScroll = window.pageYOffset;
 
-            // Add scrolled class when past 50px
-            if (currentScroll > 50) {
+            // Add scrolled class when past 50px (or always on pages without hero)
+            if (currentScroll > 50 || !hero) {
                 header.classList.add('scrolled');
             } else {
                 header.classList.remove('scrolled');
@@ -142,8 +156,8 @@ function initScrollAnimations() {
         observer.observe(el);
     });
 
-    // Also animate service cards and contact cards on scroll
-    const cards = document.querySelectorAll('.service-card, .contact-card, .gallery-item');
+    // Also animate service cards and contact cards on scroll (not gallery items)
+    const cards = document.querySelectorAll('.service-card, .contact-card');
 
     cards.forEach((card, index) => {
         card.style.animationDelay = `${index * 0.1}s`;
